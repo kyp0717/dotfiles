@@ -1,5 +1,6 @@
 {
   "allowNonWorkspaceAccess": true,
+  "colorScheme": "dark",
   "permissions": {
     "allow": [
       "command(git status)",
@@ -10,7 +11,8 @@
       "command(git commit)",
       "command(git push -u origin main)",
       "command(ls)",
-      "command(./gix)"
+      "command(./gix)",
+      "command(cargo check -p trader-ui)"
     ]
   },
   "statusLine": {
@@ -22,6 +24,7 @@
   "trustedWorkspaces": [
     "/home/phage/work/ls-trader",
     "/home/phage/dotfiles",
+    "/home/phage/work/arbora-draft",
     "/home/phage/.gemini",
     "/home/phage/work/gidenx-go",
     "/home/phage/work/trading-tla-go",
