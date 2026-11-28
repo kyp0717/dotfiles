@@ -36,6 +36,13 @@ ACP agents as sub-agent tools inside pi) to pi.
 
 ## Open
 
+- 2026-11-28 (linden): the "Cannot find module 'zod/v4'" error recurred
+  on linden — the extension had been freshly installed that day and step 2
+  (zod patch) had not been applied on this machine. Re-ran the
+  `npm install zod@^4 --no-save` patch; `pi --help` clean. Note for
+  future rotations: any `pi install`/refetch of the package wipes the
+  patch and it must be re-applied per machine.
+
 - gemini CLI install: DONE on woodlawn (0.70.0). Auth: user pivoted
   to the OAuth extension below instead of the API key.
 - NEW (2026-11-22 evening): `npm:@justjoshn/pi-google-oauth-v2@0.1.7`
