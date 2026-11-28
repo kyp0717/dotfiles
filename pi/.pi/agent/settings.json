@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "dark",
   "editorPaddingX": 1,
   "defaultProvider": "kimi-coding",
@@ -15,6 +15,7 @@
   ],
   "hideThinkingBlock": true,
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@bacnh85/pi-attachments@0.3.11\",\"scope\":\"user\"}": "0.3.11"
+    "{\"source\":\"npm:@bacnh85/pi-attachments@0.3.11\",\"scope\":\"user\"}": "0.3.11",
+    "{\"source\":\"git:github.com/buihongduc132/pi-acp-agents@1d3ba9aa9b5a89d37943a5c39fbad4f17268c619\",\"scope\":\"user\"}": "0.5.1"
   }
 }
