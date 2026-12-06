@@ -69,12 +69,12 @@ config.default_cursor_style = "BlinkingBar"
 config.use_fancy_tab_bar = false
 config.leader = { key = "g", mods = "CTRL" }
 
--- https://github.com/wez/wezterm/issues/3299#issuecomment-2145712082
+-- Maximize on startup via native Wayland xdg_toplevel maximize.
+-- (The earlier wezterm.gui.screens().active + set_position/set_inner_size
+-- workaround throws "no screens were found" in wezterm-nightly on Wayland.)
 wezterm.on("gui-startup", function(cmd)
-	local active = wezterm.gui.screens().active
 	local tab, pane, window = wezterm.mux.spawn_window(cmd or {})
-	window:gui_window():set_position(active.x, active.y)
-	window:gui_window():set_inner_size(active.width, active.height)
+	window:gui_window():maximize()
 end)
 
 config.keys = keys_custom
