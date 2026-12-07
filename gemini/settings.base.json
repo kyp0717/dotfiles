@@ -20,15 +20,5 @@
     "command": "~/.gemini/antigravity-cli/statusline.sh",
     "enabled": true,
     "stack_with_default": true
-  },
-  "trustedWorkspaces": [
-    "/home/phage/work/ls-trader",
-    "/home/phage/dotfiles",
-    "/home/phage/work/arbora-draft",
-    "/home/phage/.gemini",
-    "/home/phage/work/gidenx-go",
-    "/home/phage/work/trading-tla-go",
-    "/home/phage/work/test-gix",
-    "/home/phage/work/test-drived-gix"
-  ]
+  }
 }

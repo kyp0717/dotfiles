@@ -154,6 +154,9 @@ a new API key on B is added in the GUI on B, and again on A when you return.
 | dsh subscription credential | **per machine**, via `npm run dsh:kimi-login` | `~/.dsh/.credentials.yaml` |
 | Provider API keys | **per machine**, GUI settings | harness settings storage |
 | Required apt packages (`stow`, `ffmpeg`, `wl-clipboard`, build deps) | **per machine**, installed by `scripts/ubuntu.install.sh` | apt |
+| Google Cloud CLI packages (`google-cloud-cli`, etc.) | **per machine**, installed by `scripts/gcloud.install.sh` from `scripts/gcloud.requirements.txt` | Google APT repo (`/usr/bin/gcloud`) |
+| gcloud portable defaults (`disable_usage_reporting`, optional project/region) | yes, applied by `scripts/gcloud.config.sh` | `gcloud/properties.conf` → `~/.config/gcloud/configurations/config_default` |
+| gcloud OAuth & ADC credentials | **per machine**, via `gcloud auth login` / `gcloud auth application-default login` | `~/.config/gcloud/` (never commit or copy) |
 | udev rules (Yeti autosuspend) | **per machine**, installed by `scripts/udev.config.sh` | `/etc/udev/rules.d/` |
 
 **Rule:** never copy `~/.kimi-code/`, credentials files, or API keys between
@@ -176,6 +179,7 @@ machines, and never commit them. Each machine authenticates once on its own.
 | bun | `1.4.4` | `1.4.4` | `scripts/tla.install.sh` on each machine (pinned) |
 | mise | `2026.11.3` | `2026.11.3` | `scripts/tla.install.sh` on each machine (pinned); Java+TLC land on statechart's first run |
 | ffmpeg + wl-clipboard | apt | apt | `scripts/ubuntu.install.sh` on each machine |
+| google-cloud-cli | Google APT repo | Google APT repo | `scripts/gcloud.install.sh` + `scripts/gcloud.config.sh` on each machine |
 
 ## Known-good dsh snapshot (what "identical" means)
 

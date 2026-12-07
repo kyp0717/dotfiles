@@ -1,0 +1,21 @@
+[
+  {
+    "name": "gemini",
+    "base": "gemini/settings.base.json",
+    "target": "~/.gemini/antigravity-cli/settings.json",
+    "unionArrays": ["permissions.allow"],
+    "mode": "0600"
+  },
+  {
+    "name": "pi",
+    "base": "pi/settings.base.json",
+    "target": "~/.pi/agent/settings.json",
+    "mode": "0644"
+  },
+  {
+    "name": "zed",
+    "base": "zed/settings.base.json",
+    "target": "~/.config/zed/settings.json",
+    "mode": "0644"
+  }
+]

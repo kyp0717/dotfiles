@@ -62,10 +62,11 @@ before anything else.
   neither machine has anthropic credentials (see
   `resource/lessons/edge.20261106.pstack-pi-model-remap.md`). No secrets:
   nothing with credentials, sessions, or auth may be tracked.
-  `~/.pi/agent/settings.json` IS stowed like everything else
-  (`pi/.pi/agent/settings.json`): pi occasionally rewrites it, which
-  shows up as a git diff — commit intentional changes (theme, model,
-  packages), discard incidental churn.
+  `~/.pi/agent/settings.json` is NOT stowed — it is merged by
+  `scripts/settings.config.sh` from `pi/settings.base.json` (portable
+  theme/provider/model prefs), preserving machine-local state
+  (`lastChangelogVersion`, `extensionChangelogVersions`, and `packages`
+  managed by `scripts/pi.install.sh`).
 - `dsh/` — the DeepSeek harness + Kimi integration: `dsh/scripts/`
   (npm scripts, run from the repo root), `dsh/docs/`, `dsh/skills/`,
   `dsh/vendor/`.
@@ -82,20 +83,29 @@ before anything else.
   - `docs/` — harness-agnostic docs (`POTETO-SKILLS-WORKFLOW.md`).
   - `README.md`, `usage.md` — repo overview and usage notes.
 - `scripts/` — `bootstrap.sh` composes the machine setup: `*.install.sh`
-  scripts put software on the machine, `*.config.sh` scripts only shape
-  settings, both read `*.requirements.txt` manifests and support
-  `--check`. `bootstrap.sh --check` is the full parity report.
-- Tool stow packages: `pi/`, `gemini/`, `nushell/`, `nvim/`, `zed/`,
-  `shell/`, `starship/`, `wezterm/`; `ibkr-tws/` holds the TWS vmoptions
-  override.
-  `gemini/` deploys Antigravity CLI (`agy`) config (`gemini/.gemini/antigravity-cli/`
-  → `~/.gemini/antigravity-cli/`: `statusline.sh`, `settings.json`).
-  Always stow with `mkdir -p ~/.gemini/antigravity-cli && stow --no-folding gemini`
-  so stow never folds `~/.gemini` into the repo (where per-machine OAuth
-  tokens, sessions, and SQLite DBs live). No secrets in `gemini/`.
-`alpaca/` holds the Alpaca credentials template and setup docs; the
-real `~/.alpaca.env` is per-machine state (secrets never tracked),
-loaded by a runtime guard in `nushell/.config/nushell/config.nu`.
+  scripts put software on the machine, `*.config.sh` scripts shape
+  settings (`stow.config.sh`, `settings.config.sh`, `gcloud.config.sh`,
+  `dsh.config.sh`, `whisper.config.sh`, `path.config.sh`, `udev.config.sh`),
+  and every step supports read-only `--check`. `bootstrap.sh --check` is
+  the full parity report across installs, symlinks, merged JSON settings,
+  gcloud, dsh, and whisper.
+- Tool stow packages: `pi/`, `gemini/`, `nushell/`, `nvim/`, `shell/`,
+  `starship/`, `wezterm/`; `ibkr-tws/` holds the TWS vmoptions override;
+  `zed/` holds `zed/settings.base.json` (merged by
+  `scripts/settings.config.sh`, not stowed); `gcloud/` holds portable
+  non-secret gcloud properties (`gcloud/properties.conf`, applied by
+  `scripts/gcloud.config.sh`, not stowed because `~/.config/gcloud/`
+  holds per-machine OAuth/ADC credentials and atomic INI writes).
+  `gemini/` deploys Antigravity CLI (`agy`) config: `statusline.sh` is
+  stowed via `scripts/stow.config.sh` (`stow --no-folding gemini` so
+  stow never folds `~/.gemini` runtime state/OAuth tokens into the repo),
+  while `~/.gemini/antigravity-cli/settings.json` is merged from
+  `gemini/settings.base.json` by `scripts/settings.config.sh` (unions
+  `permissions.allow`, preserves machine-local `trustedWorkspaces`,
+  enforces `0600`). No secrets in `gemini/`.
+  `alpaca/` holds the Alpaca credentials template and setup docs; the
+  real `~/.alpaca.env` is per-machine state (secrets never tracked),
+  loaded by a runtime guard in `nushell/.config/nushell/config.nu`.
 
 ## Rules
 
@@ -152,20 +162,20 @@ loaded by a runtime guard in `nushell/.config/nushell/config.nu`.
 - pi config, skills, and extensions deploy with one command:
   `stow pi` from the repo root. dsh scripts run with npm from the repo
   root (`npm run dsh:setup`, `npm run skills:install`, …).
-- **Change pi config in the repo, then stow. Never edit `~/.pi` directly.**
-  Every pi setting (provider configs in `pi/.pi/providers/`, agent
-  extensions, skills, keybindings) is edited inside `~/dotfiles` first
-  and deployed with `stow pi` from the repo root. A file created
-  directly under `~/.pi` bypasses git, diverges across
-  machines, and dies on the next clone or rotation. If a live path is
-  not a symlink into the repo, it is per-machine state, not a config
-  source. This includes `settings.json`: when pi rewrites it, the repo
-  diff makes the drift visible.
+- **Change pi/gemini/zed config in the repo, then apply. Never edit live files as the source of truth.**
+  Stowed files (provider configs in `pi/.pi/providers/`, agent extensions,
+  skills, `statusline.sh`, `wezterm/`, `nushell/`, `nvim/`, `starship/`)
+  are edited inside `~/dotfiles` and deployed with `scripts/stow.config.sh`.
+  App-mutated JSON settings (`gemini/settings.base.json`,
+  `pi/settings.base.json`, `zed/settings.base.json`) are edited inside
+  `~/dotfiles` and reconciled with `scripts/settings.config.sh` (which
+  merges portable baselines and preserves machine-local keys).
 - Never hardcode machine-specific paths in tracked files; woodlawn and
   linden differ (see `resource/machine-rotation/MACHINES.md`).
-- **Real files live in `~/dotfiles`; symlinks live outside it.** Stow
-turns the repo into the source of truth: anything in `~` that comes from
-this repo is a symlink pointing into `~/dotfiles`, never a copy and never
-the reverse (no symlinks inside the repo, no real config files scattered
-in `~`). A file under `~` that is not a symlink into the repo is either
-per-machine state (credentials, caches) or not yet adopted.
+- **Real files live in `~/dotfiles`; symlinks live outside it (except merged JSON settings).**
+  Stow turns the repo into the source of truth for static/code configs:
+  anything in `~` from a stowed package is a symlink pointing into
+  `~/dotfiles`, never a copy. The explicit exception is the three
+  app-mutated JSON files listed in `scripts/settings.manifest.json`
+  (`gemini`, `pi`, `zed`), which are regular files reconciled from
+  `settings.base.json` so apps cannot break symlinks or cause git churn.

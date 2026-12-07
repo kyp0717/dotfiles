@@ -1,0 +1,9 @@
+# Google Cloud CLI APT packages managed by scripts/gcloud.install.sh.
+# One package per line; # comments allowed.
+# Add optional components here instead of editing gcloud.install.sh.
+# Full list: https://docs.cloud.google.com/sdk/docs/components#additional_components
+
+google-cloud-cli                         # core CLI (gcloud, alpha/beta, gsutil, bq)
+# google-cloud-cli-gke-gcloud-auth-plugin # GKE kubectl auth plugin
+# google-cloud-cli-cloud-run-proxy        # Cloud Run local proxy
+# google-cloud-cli-app-engine-python      # App Engine Python extensions
