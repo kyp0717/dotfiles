@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# dsh.config.sh — deploy and verify DeepSeek Harness (dsh) configuration and
-# vendored skills (settings.yaml, cordis.patch.yml, kimi preset, ~/.dsh/skills).
+# dsh.config.sh — deploy and verify DeepSeek Harness (dsh) configuration
+# (settings.yaml, cordis.patch.yml, kimi preset).
+#
+# Skills are owned per project by gix (.gix/ -> .agents/skills/), not dotfiles.
 #
 # Usage:
-#   scripts/dsh.config.sh          run dsh:setup and skills:install
+#   scripts/dsh.config.sh          run dsh:setup
 #   scripts/dsh.config.sh --check  verify parity, change nothing
 
 set -euo pipefail
@@ -45,25 +47,6 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
     echo "dsh.config: OK kimi agent preset"
   fi
 
-  missing_skills=()
-  total_skills=0
-  if [ -d "$REPO/dsh/skills" ]; then
-    for skill_dir in "$REPO/dsh/skills"/*/; do
-      [ -d "$skill_dir" ] || continue
-      name="$(basename "$skill_dir")"
-      total_skills=$((total_skills + 1))
-      if [ ! -d "$DSH_HOME/skills/$name" ]; then
-        missing_skills+=("$name")
-      fi
-    done
-  fi
-  if [ ${#missing_skills[@]} -gt 0 ]; then
-    echo "dsh.config: MISSING ${#missing_skills[@]}/$total_skills dsh skill(s): ${missing_skills[*]}"
-    fail=1
-  else
-    echo "dsh.config: OK dsh skills ($total_skills/$total_skills repo skills installed)"
-  fi
-
   if [ "$fail" -eq 1 ]; then
     echo "  fix: scripts/dsh.config.sh"
     exit 1
@@ -73,5 +56,4 @@ fi
 
 cd "$REPO"
 npm run dsh:setup
-npm run skills:install
 echo "dsh.config: deployed"

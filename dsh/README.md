@@ -12,12 +12,11 @@ pi lives in the repo-root `pi/` stow package; whisper voice docs are under
 
 | Path | Purpose |
 |---|---|
-| `dsh/scripts/` | Idempotent dsh setup: `setup-kimi.mjs` (bridge install, profile patch, preset, settings), `kimi-login.mjs` (subscription login), `bridge-kimi-token.mjs` (token import, fallback), `install-skills.mjs`, `import-skills.mjs`. Run via `npm run` from the repo root. |
+| `dsh/scripts/` | Idempotent dsh setup: `setup-kimi.mjs` (bridge install, profile patch, preset, settings), `kimi-login.mjs` (subscription login), `bridge-kimi-token.mjs` (token import, fallback). Run via `npm run` from the repo root. |
 | `dsh/vendor/` | Pinned tarballs for offline install, SHA-256s in git history. |
 | `dsh/docs/` | dsh-specific docs: `SETUP.md` (one machine), `KIMI-INTEGRATION.md` (deep dive), `MODIFYING-DSH.md`, `ORCHESTRATION.md` (subagents, workflows, ralph). |
-| `dsh/skills/` | dsh's own skill set, an independent copy that may diverge. `npm run skills:install` copies them to `~/.dsh/skills/`. |
-| `../pi/` | pi's stow package: `pi/.pi/` → `~/.pi`, including local skills in `agent/skills/`. `stow pi` from the repo root. |
-| `../resource/docs/` | Harness-agnostic docs: `POTETO-SKILLS-WORKFLOW.md` (using the pstack skills). |
+| `../pi/` | pi's stow package: `pi/.pi/` → `~/.pi` (providers, extensions). `stow pi` from the repo root. |
+| `../.gix/` | Gix manifest; owns skills per project into `.agents/skills/` across harnesses. |
 | `../resource/microphone/` | Rust whisper server source + setup doc, plus the pi-voice-stt client extension setup doc. Model and build artifacts stay local. |
 | `../resource/machine-rotation/` | Keeping woodlawn and linden identical: the swap runbook (`README.md`) and per-machine facts (`MACHINES.md`). |
 | `../resource/handoff/` | Session continuation briefs, one dated file per topic. Read first in a new context window. |
@@ -30,9 +29,8 @@ git clone git@github.com:kyp0717/dotfiles.git ~/dotfiles && cd ~/dotfiles
 # dsh
 npm run dsh:setup        # idempotent; safe to re-run
 npm run dsh:kimi-login   # per-machine subscription credential
-npm run skills:install   # repo skills → ~/.dsh/skills
 
-# pi: providers + skills + extensions via stow
+# pi: providers + extensions via stow
 stow pi
 
 # pi voice: whisper server plus client extension

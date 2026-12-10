@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# tla.install.sh — install the pinned TLA+ toolchain for pstack's
-# statechart skill: bun (runs the TypeScript pipeline) and mise
-# (installs Java temurin-25 + tla2tools on the skill's first run).
+# tla.install.sh — install the pinned TLA+ toolchain for statechart and
+# formal-verification skills: bun (runs the TypeScript pipeline) and
+# mise (installs Java temurin-25 + tla2tools on the skill's first run).
 #
 # Versions are pinned in tla.requirements.txt (next to this script).
 # To add or upgrade, edit that file — not this script.

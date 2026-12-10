@@ -29,3 +29,5 @@ nushell/.config/nushell/history.txt
 .dsh-ref/
 .deploy/
 .fixture/
+# Gix managed harness artifacts (hydrated by gix init / gix update)
+.agents/

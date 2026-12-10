@@ -8,7 +8,7 @@ managed with GNU Stow. Agent-facing instructions live in `../AGENTS.md`.
 | Path | Purpose |
 |---|---|
 | `../AGENTS.md` | Agent instructions. Read first in an agent session. |
-| `../dsh/` | DeepSeek harness + Kimi integration: scripts (npm, run from repo root), docs, skills, vendor tarballs |
+| `../dsh/` | DeepSeek harness + Kimi integration: scripts (npm, run from repo root), docs, vendor tarballs |
 | `handoff/` | Continuation briefs, one small dated file per topic (`YYYYMMDD-<topic>.md`) |
 | `todos/` | Open reminders and task lists, same datestamp convention |
 | `machine-rotation/` | Woodlawn ↔ linden swap runbook (`README.md`) and per-machine facts (`MACHINES.md`) |
@@ -16,7 +16,7 @@ managed with GNU Stow. Agent-facing instructions live in `../AGENTS.md`.
 | `remote-boot/` | Wake-on-LAN and remote desktop runbook |
 | `usage.md` | Usage notes |
 | `../scripts/` | Install/setup scripts (`bootstrap.sh` composes them) |
-| `../pi/` | pi stow package: `pi/.pi/` → `~/.pi` (providers, agent extensions, settings, and local skills in `agent/skills/`). `stow pi` from the repo root. No secrets |
+| `../pi/` | pi stow package: `pi/.pi/` → `~/.pi` (providers, agent extensions). `stow pi` from the repo root. Skills are managed per project by Gix. No secrets |
 | `../gemini/` | Antigravity CLI (`agy`) stow package: `gemini/.gemini/antigravity-cli/` → `~/.gemini/antigravity-cli/` (`settings.json`, `statusline.sh`). Deploy with `stow --no-folding gemini` so `~/.gemini` runtime state never folds into the repo. No secrets |
 | `../nushell/`, `../nvim/`, `../shell/`, `../starship/`, `../wezterm/` | Per-tool stow packages |
 | `../gcloud/` | Google Cloud CLI portable properties (`properties.conf`, applied by `scripts/gcloud.config.sh`, not stowed) and per-machine auth docs. Packages live in `scripts/gcloud.requirements.txt` |
@@ -47,5 +47,5 @@ stow -R <pkg>                # restow
 stow -n -v <pkg>             # dry run
 ```
 
-pi providers, skills, and extensions deploy together:
-`stow -d ~/dotfiles pi`.
+pi providers and extensions deploy together: `stow -d ~/dotfiles pi`.
+Skills deploy per project via `gix update` into `.agents/skills/`.

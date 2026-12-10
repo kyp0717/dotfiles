@@ -88,12 +88,12 @@ before acting.
 
 ### Discovery roots (where skills live)
 
-| Root | Scope | Synced via repo? |
+| Root | Scope | Managed by |
 |---|---|---|
-| `<project>/.agents/skills/` | Sessions whose workspace is that project | ✅ (any project; this repo's own skills live in `dsh/skills/`) |
-| `<project>/.dsh/skills/` | Same | ✅ |
-| `~/.dsh/skills/` (user root) | Every workspace on the machine | ❌ per machine — install via `npm run skills:install` |
-| `~/.agents/skills/` | Every workspace on the machine | ❌ per machine |
+| `<project>/.agents/skills/` | Sessions whose workspace is that project | Gix (`gix update` from `.gix/`) |
+| `<project>/.dsh/skills/` | Same | Manual / per project |
+
+Dotfiles no longer vendors skills or installs into `~/.dsh/skills/`.
 
 ### Anatomy of a skill
 
@@ -114,57 +114,16 @@ Rules observed in this harness: kebab-case `name`; `name` + `description`
 required; invalid frontmatter → skill ignored (logged). Skills are loaded per
 session; a loaded skill's instructions override generic guidance for that task.
 
-### Skills in this repo (vendored, git-synced)
+### Gix-managed skills (all projects)
 
-`dsh/skills/` holds **30 skills** — poteto's pstack, trimmed to strict (2026-09-02):
-the 20 engineering principles + `poteto-mode` (style + playbook routing) + the
-workflow skills (`architect`, `arena`, `interrogate`, `tdd`, `why`, `how`,
-`show-me-your-work`, `unslop`, `setup-pstack`). The noodle stage machinery,
-third-party packs, harness-ops skills, and `verify-atlas` were removed; see
-`../../docs/POTETO-SKILLS-WORKFLOW.md`.
+Gix is the single owner of skills across Pi, dsh, and Gemini:
 
-| Skill group | Purpose |
-|---|---|
-| pstack principles (20) | Engineering guardrails (`principle-prove-it-works`, …) — seed a project's `brain/principles/` from these |
-| `poteto-mode` | Poteto's agent style + 22-playbook routing layer |
-| `architect`, `arena`, `interrogate`, `tdd`, `why`, `how` | Boundary-first design, parallel attempts, multi-model challenge, TDD, evidence-backed walkthroughs |
-| `show-me-your-work`, `unslop` | Auditable decision trail; prose cleanup |
+1. Store or update skills in Gix (`gix skill add` / `gix skill search`).
+2. Reference them in the project's `.gix/skills.lua` or `.gix/bundles.lua`.
+3. Run `gix update` in the project to compile `.agents/skills/<slug>/SKILL.md`.
 
-Install globally on a machine with `npm run skills:install` (copies
-`dsh/skills/` → `~/.dsh/skills/`).
-
-### Importing third-party collections
-
-Skills are **model-agnostic** — any SKILL.md-based collection works unchanged
-on Kimi, DeepSeek, or any provider, and is universal across workspaces.
-
-This deployment's vendored set is **poteto's pstack plugin** (pstack-strict):
-
-```bash
-# Re-import poteto's pstack from upstream into the repo (git-synced)
-npm run skills:import -- --dest dsh/skills <url>
-```
-
-| Collection | Format | Compatible? |
-|---|---|---|
-| [poteto/noodle](https://github.com/poteto/noodle) (36 skills: execute, plan, review, debugging, worktree, …) | `.agents/skills/<name>/SKILL.md` | ✅ direct |
-| [poteto/how](https://github.com/poteto/how) | `skills/how/SKILL.md` | ✅ direct |
-| [poteto/verification-skill-example](https://github.com/poteto/verification-skill-example) | `.cursor/skills/<name>/SKILL.md` | ✅ direct |
-| Any other SKILL.md collection (anthropics/skills, obra/superpowers…) | `SKILL.md` | ✅ direct |
-| Cursor rules (`.mdc` — `globs`/`alwaysApply` schema) | different schema | ⚠️ needs conversion (e.g. [conforme](https://github.com/maxgfr/conforme)); not yet in `import-skills.mjs` |
-
-The importer copies each skill's whole directory (SKILL.md + `references/` +
-assets), is idempotent, validates the frontmatter exactly like the harness
-(`name` kebab-case + `description`), and warns on name collisions
-(`--force` overwrites). It scans `skills/`, `.cursor/skills/`,
-`<name>/`, single-skill roots, and flat
-`*.md` files.
-
-### Authoring workflow (recommended)
-
-1. Put the skill in `dsh/skills/<name>/SKILL.md` in this repo (synced).
-2. Test it in a session whose workspace is the repo.
-3. `npm run skills:install` on each machine to make it global.
+Dotfiles' old vendored pstack copy (`dsh/skills/`) and the `npm run skills:*`
+installer/importer were retired on 2026-12-10.
 
 ---
 

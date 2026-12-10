@@ -25,9 +25,9 @@ git clone dotfiles
   →  scripts/ubuntu.install.sh   # required apt packages (stow, ffmpeg, wl-clipboard, ...)
   →  scripts/udev.config.sh       # udev rules (Yeti autosuspend defense)
   →  npm run dsh:setup          # writes ALL dsh harness config
-  →  npm run skills:install     # dsh/skills → ~/.dsh/skills
   →  npm run dsh:kimi-login     # per-machine Kimi subscription credential
-  →  stow -d ~/dotfiles pi                          # pi providers, skills, extensions
+  →  stow -d ~/dotfiles pi                          # pi providers, extensions
+  →  gix update                   # per project: builds .agents/skills/ from .gix/
   →  resource/microphone/rust-whisper-server/run.sh # builds + runs whisper (see its SETUP.md)
 ```
 
@@ -61,10 +61,9 @@ scripts/udev.config.sh       # Yeti mic autosuspend defense
    patch, the `kimi` preset, and `settings.yaml` with default model
    `kimi-coding/k3` plus the NVIDIA free-tier profile)
 4. `npm run dsh:kimi-login` (device-code login, per machine)
-5. `npm run skills:install` (vendored skills → `~/.dsh/skills/`)
-6. GUI → Settings → API keys: add `NVIDIA_API_KEY`, `DEEPSEEK_API_KEY`, and
+5. GUI → Settings → API keys: add `NVIDIA_API_KEY`, `DEEPSEEK_API_KEY`, and
    any pay-as-you-go Kimi keys you use
-7. Restart the GUI and run the parity check below
+6. Restart the GUI and run the parity check below
 
 Full detail and troubleshooting: [`dsh/docs/SETUP.md`](../../dsh/docs/SETUP.md).
 
@@ -84,23 +83,9 @@ Full detail and troubleshooting: [`dsh/docs/SETUP.md`](../../dsh/docs/SETUP.md).
    `scripts/ubuntu.install.sh`.) Full procedure:
    [`resource/microphone/pi-voice-stt-setup.md`](../../resource/microphone/pi-voice-stt-setup.md).
 
-pi skills come from two places:
-
-1. **Canonical pstack** — the `pstack-claude` git package (skills +
-   pi subagent/ask/wakeup extension), pinned and installed per
-   machine: `scripts/pi.install.sh` (`pi install
-   git:github.com/michael-denyer/pstack-claude@v0.9.132`; `--check`
-   for parity).
-2. **Local skills** — in `pi/.pi/agent/skills/`, stowed to
-   `~/.pi/agent/skills/`:
-
-```bash
-stow -d ~/dotfiles pi
-```
-
-The two never overlap by name; skills resolve flat by name across all
-discovery locations (first discovered wins), which is why the old
-vendored pstack copy was removed when the package was adopted.
+Project skills are owned by **Gix** (`.gix/` → `.agents/skills/` via
+`gix update`), shared across Pi, dsh, and Gemini. `scripts/pi.install.sh`
+removes any leftover global `pstack` / `pstack-claude` package.
 
 ---
 
@@ -119,8 +104,11 @@ On machine B before working:
 ```bash
 cd ~/dotfiles && git pull
 npm run dsh:setup          # re-applies dsh config, idempotent
-npm run skills:install     # refreshes ~/.dsh/skills from dsh/skills
-stow -d ~/dotfiles pi                          # refreshes pi providers, skills, extensions
+stow -d ~/dotfiles pi                          # refreshes pi providers, extensions
+scripts/pi.install.sh                          # drops leftover global pstack package
+# if retiring the old dotfiles-managed skills on this machine:
+#   unlink ~/.pi/agent/skills ~/.pi/agent/pstack-models.md 2>/dev/null || true
+#   rm -rf ~/.dsh/skills
 # whisper server: only rebuild if resource/microphone/ changed
 # restart both harnesses, then run the parity check below
 ```
@@ -140,9 +128,8 @@ a new API key on B is added in the GUI on B, and again on A when you return.
 |---|---|---|
 | dsh setup/login/bridge scripts | yes | `dsh/scripts/` |
 | Pinned dsh vendor tarballs | yes | `dsh/vendor/` |
-| pi local skills + extensions | yes, via stow | `pi/.pi/` → `~/.pi/` |
-| pi canonical pstack (npm package, 44 skills + subagent extension) | no, per machine via `scripts/pi.install.sh` (pinned `@0.1.0`) | `~/.pi/agent/npm/node_modules/pi-pstack` |
-| dsh skills (pstack-strict, 30) | yes, via `npm run skills:install` | `dsh/skills/` → `~/.dsh/skills/` |
+| pi providers, extensions | yes, via stow | `pi/.pi/` → `~/.pi/` |
+| Project skills (all harnesses) | yes, built per project by Gix | `.gix/` → `<project>/.agents/skills/` (gitignored) |
 | dsh profile patch, `kimi` preset, `settings.yaml` | yes, written by `npm run dsh:setup` | `~/.dsh/…` |
 | pi whisper server source + setup doc | yes | `resource/microphone/rust-whisper-server/` |
 | pi-voice-stt extension install (npm package) | no, per machine via `pi install` | `~/.pi/agent/npm/node_modules/pi-voice-stt`, settings.json |
@@ -175,7 +162,6 @@ machines, and never commit them. Each machine authenticates once on its own.
 | whisper-rs | `0.13.2` (Cargo.lock) | same | git |
 | Whisper model | `ggml-base.bin`, sha256 `60ed5bc3…2efe` | same | rsync or re-download |
 | pi-voice-stt (npm) | `0.7.0` | `0.7.0` | `pi install npm:pi-voice-stt` on each machine |
-| pstack-claude (git) | `v0.9.132` | `v0.9.132` | `scripts/pi.install.sh` on each machine (pinned) |
 | bun | `1.4.4` | `1.4.4` | `scripts/tla.install.sh` on each machine (pinned) |
 | mise | `2026.11.3` | `2026.11.3` | `scripts/tla.install.sh` on each machine (pinned); Java+TLC land on statechart's first run |
 | ffmpeg + wl-clipboard | apt | apt | `scripts/ubuntu.install.sh` on each machine |
@@ -206,7 +192,6 @@ Verified on woodlawn (2026-08-28):
 dsh --profile web --dump-config | grep -A6 "subagent-kimi"                 # provider row present
 grep -c "tool-subagent-kimi" ~/.dsh/.agent-presets/kimi/agent.cordis.yml   # → 1
 cat ~/.dsh/settings.yaml                    # default kimi-coding/k3 + nvidia profile
-ls ~/.dsh/skills/                           # 30 skills
 
 # pi whisper server
 systemctl --user is-active rust-whisper-server   # → active
@@ -214,9 +199,10 @@ grep ExecStart ~/.config/systemd/user/rust-whisper-server.service   # → ~/dotf
 curl http://localhost:10301/health               # → OK
 sha256sum ~/dotfiles/resource/microphone/rust-whisper-server/ggml-base.bin   # 60ed5bc3…2efe
 
-# pi skills + extensions (stow)
+# pi extensions (stow)
 readlink ~/.pi/agent/extensions/unslop.ts          # → ~/dotfiles/pi/.pi/agent/extensions/unslop.ts
-ls ~/.pi/agent/skills/                            # stowed local skill set
+# per-project skills (built by gix inside each project)
+gix build --check
 
 # pi voice client
 pi list                                          # → npm:pi-voice-stt
@@ -234,7 +220,7 @@ Outputs should match on both machines. Secrets differ, which is expected.
 | `NVIDIA (free tier)` missing in Models | Add `NVIDIA_API_KEY`, restart GUI. |
 | `OAuth refresh failed … invalid grant` | Token lineage died. `npm run dsh:kimi-login` (or `kimi login` + `npm run dsh:bridge`). |
 | Bridge version mismatch on `npm run dsh:setup` | dsh must be `0.1.1-rc.2` on that machine. |
-| Skills missing in a session | `npm run skills:install`, then start a new session. |
+| Skills missing in a session | Run `gix update` in the project root, then start a new session. |
 | Whisper server down after repo update | Paths moved 2026-09-03 into `pi/`, 2026-09-11 to `~/dotfiles`, 2026-09-11 out to `~/dotfiles/microphone/`, and later under `~/dotfiles/resource/microphone/`. Canonical path is `~/dotfiles/resource/microphone/rust-whisper-server/`; fix the systemd unit paths and `systemctl --user daemon-reload`. 2026-10-18 recurrence on linden: the unit had been recreated with the pre-`resource/` path because this README still showed it; README fixed. |
 | Unit crash-loops, exit `status 209/STDOUT` | The unit's `WorkingDirectory`/`ExecStart`/log paths point at a location that does not exist on this machine. Canonical checkout is `~/dotfiles` on both machines; fix the paths, `daemon-reload`, restart. |
 | `server.err.log` has `failed to open 'ggml-base.bin'` | The model (gitignored, 147 MB) did not survive a move. Re-download or rsync it; checksum in the whisper SETUP.md. |

@@ -66,15 +66,23 @@ while read -r spec _; do
   fi
 done < "$LIST"
 
-# pstack switched from the abandoned pi-pstack npm port to the
-# pstack-claude git package on 2026-11-06. A leftover pi-pstack install
-# shadows the shared skill names, so it must be removed, not just unused.
+# pstack moved to gix-managed project skills on 2026-12-10. Remove any
+# leftover machine-global pstack install so gix owns skills per project.
 if [ -d "$NPM_DIR/pi-pstack" ]; then
   if [ "$CHECK_ONLY" = 1 ]; then
     miss "pi-pstack still installed (run: pi remove npm:pi-pstack@0.1.0)"
   else
     note "removing superseded pi-pstack npm package"
     pi remove npm:pi-pstack@0.1.0
+  fi
+fi
+pstack_git="git:github.com/michael-denyer/pstack-claude@v0.9.132"
+if [ -d "$GIT_DIR/github.com/michael-denyer/pstack-claude" ] || grep -qF "pstack-claude" "$SETTINGS" 2>/dev/null; then
+  if [ "$CHECK_ONLY" = 1 ]; then
+    miss "pstack-claude still installed (run: pi remove $pstack_git)"
+  else
+    note "removing pstack-claude package (skills are managed by gix)"
+    pi remove "$pstack_git"
   fi
 fi
 

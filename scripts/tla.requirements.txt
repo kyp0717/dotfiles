@@ -1,5 +1,5 @@
-# Toolchain for pstack's statechart skill (TLA+ model checking rendered
-# as Mermaid statecharts). One pinned spec per line, consumed by
+# Toolchain for statechart and formal-verification skills (TLA+ model
+# checking rendered as Mermaid statecharts). One pinned spec per line, consumed by
 # tla.install.sh. Binaries install to ~/.local/bin from official GitHub
 # release archives; mise then installs Java (temurin-25) + TLC on the
 # skill's first run, per machine, on the network.
