@@ -90,17 +90,15 @@ if [ -n "$dir" ] && { [ -d "$dir/.gix" ] || [ -d "$dir/.agents" ]; }; then
   fi
 fi
 
-printf '\033[1;36m%s\033[0m' "$project"
-[ -n "$branch" ] && printf ' \033[33m(%s)\033[0m' "$branch"
-if [ -n "$gix_session" ]; then
-  printf ' | \033[35mgix:%s\033[0m' "$gix_session"
-  [ -n "$gix_role" ] && printf ' \033[32mrole:%s\033[0m' "$gix_role"
-  if [ -n "$gix_mode" ]; then
-    case "$gix_mode" in
-      studio*) printf ' \033[1;33mmode:%s\033[0m' "$gix_mode" ;;
-      *)       printf ' \033[36mmode:%s\033[0m' "$gix_mode" ;;
-    esac
-  fi
-  [ -n "$gix_domains" ] && printf ' \033[2m[%s]\033[0m' "$gix_domains"
-fi
+printf '\033[1;36m   %s\033[0m' "$project"
+[ -n "$branch" ] && printf ' \033[33m( %s)\033[0m' "$branch"
 printf '\n'
+if [ -n "$gix_session" ]; then
+  gix_color='\033[35m'
+  gix_sep='\033[2m · \033[0m\033[35m'
+  printf '%b  ◈ gix:%s' "$gix_color" "$gix_session"
+  [ -n "$gix_role" ] && printf '%brole:%s' "$gix_sep" "$gix_role"
+  [ -n "$gix_mode" ] && printf '%bmode:%s' "$gix_sep" "$gix_mode"
+  [ -n "$gix_domains" ] && printf '%b[%s]' "$gix_sep" "$gix_domains"
+  printf '\033[0m\n'
+fi
