@@ -17,6 +17,12 @@ By installing and enabling gix inside this project, gix is empowered as the orch
 
 ---
 
+## Goal
+
+Cross-machine workstation configuration (pi, nvim, nushell, wezterm, shell) managed with GNU Stow; skills owned by gix.
+
+---
+
 ## Skills
 
 | Skill | Purpose |
