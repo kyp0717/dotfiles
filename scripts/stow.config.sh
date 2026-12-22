@@ -3,7 +3,7 @@
 #
 # Actively stowed packages:
 #   - Standard:    nushell, nvim, starship, wezterm, pi
-#   - No-folding:  gemini (keeps ~/.gemini runtime state out of the repo)
+#   - No-folding:  gemini, tern (keeps runtime state out of the repo)
 #
 # Intentionally excluded:
 #   - shell/:  ~/.profile holds per-machine secrets (e.g. BRAVE_API_KEY)
@@ -21,7 +21,7 @@ REPO="$(dirname "$HERE")"
 REPO_REAL="$(readlink -f "$REPO")"
 
 STANDARD_PKGS=(nushell nvim starship wezterm pi)
-NOFOLD_PKGS=(gemini)
+NOFOLD_PKGS=(gemini tern)
 
 CHECK_ONLY=0
 [ "${1:-}" = "--check" ] && CHECK_ONLY=1

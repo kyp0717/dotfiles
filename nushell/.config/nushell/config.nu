@@ -200,10 +200,10 @@ $env.PATH = ($env.PATH | prepend $"($env.HOME)/.volta/bin")
 # file is per-machine state (recreate steps in alpaca/README.md).
 let alpaca_env = ($env.HOME | path join ".alpaca.env")
 if ($alpaca_env | path exists) {
-  let vars = (open $alpaca_env
+  let vars = (open --raw $alpaca_env
     | lines
     | where $it !~ '^\s*(#|$)'
-    | parse "{key}={value}"
+    | parse --regex '^\s*(?:\$env\.)?(?P<key>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*"?(?P<value>[^"]*)"?\s*$'
     | transpose -r)
   if not ($vars | is-empty) {
     load-env ($vars | first)

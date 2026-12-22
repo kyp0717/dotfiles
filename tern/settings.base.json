@@ -1,5 +1,5 @@
 {
-  "shell": "/usr/bin/nu",
+  "shell": "~/.config/tern/bin/nu",
   "native_prompt": false,
   "scrollback_lines": 5000,
   "theme_dark": "volcanic",

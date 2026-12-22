@@ -2,6 +2,12 @@
 #
 # version = "0.89.0"
 
+# Normalize trailing slash on $env.PWD (e.g., Tern inheriting an OSC 7 cwd with
+# a trailing '/'). Nushell 0.117+ rejects $env.PWD ending with '/' until `cd` resets it.
+if ($env.PWD? | default "" | str ends-with "/") and ($env.PWD != "/") {
+    cd ($env.PWD | str trim --right --char "/")
+}
+
 def create_left_prompt [] {
     let home =  $nu.home-dir
 

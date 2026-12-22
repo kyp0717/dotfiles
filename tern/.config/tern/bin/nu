@@ -1,0 +1,17 @@
+#!/bin/sh
+# Wrapper around Nushell for Tern.
+# Strips any trailing '/' from inherited PWD (e.g. from Tern's OSC 7 cwd
+# tracking on a previous pane) before exec'ing nu, because Nushell 0.117+
+# errors on startup when $env.PWD ends with '/'.
+# Keeping basename "nu" preserves Tern's built-in Nushell shell integration.
+case "${PWD:-}" in
+  /|'') ;;
+  */) PWD="${PWD%/}"; export PWD ;;
+esac
+
+for candidate in /usr/bin/nu /usr/local/bin/nu "$HOME/.cargo/bin/nu" "$HOME/.local/bin/nu"; do
+  if [ -x "$candidate" ]; then
+    exec "$candidate" "$@"
+  fi
+done
+exec nu "$@"
