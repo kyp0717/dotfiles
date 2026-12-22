@@ -128,7 +128,7 @@ $env.RUSTC_WRAPPER = "sccache"
 $env.SCCACHE_DIR = "/home/phage/.cache/sccache"
 $env.SCCACHE_CACHE_SIZE = "20G"
 
-$env.STARSHIP_CONFIG = ".config/starship/starship.toml"
+$env.STARSHIP_CONFIG = ($nu.home-dir | path join "starship.toml")
 
 # Starship integration
 mkdir ~/.cache/starship

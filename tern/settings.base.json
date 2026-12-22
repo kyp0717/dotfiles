@@ -1,0 +1,29 @@
+{
+  "shell": "/usr/bin/nu",
+  "native_prompt": false,
+  "scrollback_lines": 5000,
+  "theme_dark": "volcanic",
+  "color_adjustments": {
+    "brightness": 27,
+    "contrast": 40
+  },
+  "font_size": 21,
+  "opacity": 100,
+  "agent_command": "tern acp agy",
+  "agents": {
+    "auto_acp": false
+  },
+  "keybinds": {
+    "ctrl+shift+r": "rename_tab",
+    "ctrl+left": "previous_tab",
+    "ctrl+right": "next_tab",
+    "ctrl+shift+5": "split_down",
+    "ctrl+shift+\\": "split_right",
+    "ctrl+shift+p": "palette",
+    "ctrl+g>h": "resize_split:left",
+    "ctrl+g>j": "resize_split:down",
+    "ctrl+g>k": "resize_split:up",
+    "ctrl+g>l": "resize_split:right",
+    "ctrl+g>r": "reload_config"
+  }
+}

@@ -17,5 +17,11 @@
     "base": "zed/settings.base.json",
     "target": "~/.config/zed/settings.json",
     "mode": "0644"
+  },
+  {
+    "name": "tern",
+    "base": "tern/settings.base.json",
+    "target": "~/.config/tern/settings.json",
+    "mode": "0644"
   }
 ]
