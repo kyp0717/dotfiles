@@ -13,7 +13,6 @@ model=$(printf '%s' "$input" | jq -r '.model.display_name // ""')
 gix_session=""
 gix_role=""
 gix_domains=""
-gix_mode=""
 if [ -n "$dir" ] && { [ -d "$dir/.gix" ] || [ -d "$dir/.agents" ]; }; then
   agent_pid=$PPID
   if [ -n "$agent_pid" ]; then
@@ -66,28 +65,6 @@ if [ -n "$dir" ] && { [ -d "$dir/.gix" ] || [ -d "$dir/.agents" ]; }; then
       mkdir -p "$sess_dir" 2>/dev/null && printf '%s\n' "$model" > "$model_file.tmp.$$" 2>/dev/null && mv -f "$model_file.tmp.$$" "$model_file" 2>/dev/null || true
     fi
   fi
-
-  gix_bin=$(command -v gix 2>/dev/null || true)
-  if [ -z "$gix_bin" ] && [ -x "$HOME/.local/bin/gix" ]; then
-    gix_bin="$HOME/.local/bin/gix"
-  fi
-  if [ -n "$gix_bin" ]; then
-    gix_mode=$("$gix_bin" mode status --dir "$dir" --short 2>/dev/null || true)
-  fi
-  if [ -z "$gix_mode" ] && [ -f "$dir/.agents/mode-state.json" ]; then
-    mk=$(jq -r '.mode_kind // ""' "$dir/.agents/mode-state.json" 2>/dev/null)
-    ms=$(jq -r '.mode // ""' "$dir/.agents/mode-state.json" 2>/dev/null)
-    if [ -n "$mk" ]; then
-      if [ -n "$ms" ] && [ "$ms" != "$mk" ]; then
-        gix_mode="$mk ($ms)"
-      else
-        gix_mode="$mk"
-      fi
-    fi
-  fi
-  if [ -z "$gix_mode" ]; then
-    gix_mode="${GIX_MODE_KIND:-pipeline}"
-  fi
 fi
 
 printf '\033[1;36m   %s\033[0m' "$project"
@@ -98,7 +75,6 @@ if [ -n "$gix_session" ]; then
   gix_sep='\033[2m · \033[0m\033[35m'
   printf '%b  ◈ gix:%s' "$gix_color" "$gix_session"
   [ -n "$gix_role" ] && printf '%brole:%s' "$gix_sep" "$gix_role"
-  [ -n "$gix_mode" ] && printf '%bmode:%s' "$gix_sep" "$gix_mode"
   [ -n "$gix_domains" ] && printf '%b[%s]' "$gix_sep" "$gix_domains"
   printf '\033[0m\n'
 fi
