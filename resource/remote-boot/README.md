@@ -100,30 +100,45 @@ tern remote setup phage@<woodlawn-tailscale-ip>
 - **Diagnostics:** `tern remote doctor phage@<woodlawn-tailscale-ip>` from
   the client, `tern remote doctor --host` on `woodlawn`.
 
-## 3. Power, sleep, and cold-wake rules (Verizon CR1000A vs upgrades)
+## 3. Power, sleep, and cold-wake rules (chosen: 15 A Wi-Fi smart plug on Verizon CR1000A)
 
 The stock Verizon CR1000A has no built-in VPN server, no Wake-on-LAN UI,
 and no static ARP table (forwarding UDP 9 fails minutes after shutdown once
 the ARP entry expires). Neither SSH, Tailscale, nor Tern Remote can wake a
 powered-off PC.
 
-Before leaving Boston for Connecticut:
+Chosen design (keeping Verizon CR1000A, shutting `woodlawn` down when idle):
 
-1. **Staying on stock Verizon CR1000A (no extra hardware):** **Do NOT shut
-   `woodlawn` down.** Leave it powered on, verify auto-suspend is disabled
-   (`sleep-inactive-ac-type` set to `'nothing'`), and keep BIOS
-   `Restore AC Power Loss` set to `Power On` so it auto-boots back into
-   SSH/Tailscale/Tern Remote after a power blip.
-2. **If you want to shut `woodlawn` down while away (smart plug):** Plug
-   `woodlawn` into a Wi-Fi smart plug and rely on BIOS
-   `Restore AC Power Loss: Power On`. Toggle the smart plug off/on remotely
-   to boot `woodlawn`; `ssh`, `tailscaled`, and `tern-remote.service`
-   (`Linger=yes`) start automatically without any local desktop login.
-3. **If you want true router-native Wake-on-LAN later:** Replace the
-   Verizon CR1000A with an **ASUS RT-AX68U** (built-in WireGuard server,
-   ASUS DDNS, and router Wake-on-LAN page — no UDP 9 or RDP port
-   forwarding), or keep an always-on low-power LAN box (e.g. Raspberry Pi
-   on Tailscale) to send local magic packets to `eno1`.
+1. **Wi-Fi smart plug (15 A / 1800 W rated, e.g. Kasa/Tapo — not a 10 A
+   lamp plug):** Pair to the CR1000A Wi-Fi via its phone app and plug
+   `woodlawn`'s PSU power cord into it.
+2. **Cold boot from Connecticut:** Toggle the smart plug OFF, wait 10 s,
+   then toggle ON. BIOS `Restore AC Power Loss: Power On` boots `woodlawn`
+   straight into `ssh`, `tailscaled`, and `tern-remote.service`
+   (`Linger=yes`) within ~60 s with zero local desktop login.
+3. **Clean shutdown (critical):** Always run `sudo shutdown -h now` inside
+   Tern, wait 30 s for disks to sync and fans to stop, then turn the smart
+   plug OFF (never cut plug power while Ubuntu is running).
+4. **Prevent mid-render sleep:** GNOME desktop auto-suspend is disabled
+   (`sleep-inactive-ac-type = 'nothing'`). For unattended smart-plug boots
+   sitting at the GDM login screen, also run once on `woodlawn`:
+   ```bash
+   sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+   ```
+5. **Networking note (Powerline vs Wi-Fi):** Powerline Ethernet on `eno1`
+   benchmarked at `8.3 Mbps` (`100 Mbps` downshift + heavy `XOFF` pause
+   frame storm) while `wlp8s0` Wi-Fi benchmarked at `118 Mbps` (14x
+   faster). Because the smart plug does not use Wake-on-LAN, unplug
+   Powerline Ethernet and run `woodlawn` on Wi-Fi unless a direct Cat6
+   cable to the router is used.
+6. **Alternative (cloud GPU rental):** For occasional Connecticut renders,
+   renting an RTX 5070/5070 Ti/5090 on Vast.ai or RunPod (~$0.15/hr for
+   5070, ~$0.45–$0.61/hr for 5090; see Gix Discovery `#7`) avoids home
+   power/network upkeep entirely.
+7. **Future router-native Wake-on-LAN option:** Replacing the CR1000A with
+   an ASUS RT-AX68U (built-in WireGuard + router WoL) or adding an
+   always-on LAN Tailscale proxy enables software Wake-on-LAN over wired
+   `eno1`.
 
 ## 4. BIOS and Ubuntu Wake-on-LAN on woodlawn (already configured)
 
