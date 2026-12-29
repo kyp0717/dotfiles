@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "bucket": "gix-deprecated",
+  "action": "moved",
+  "created_at": "2026-12-29T15:45:22.333373979Z",
+  "snapshot_dir": "archive/gix-deprecated/20261229-154522",
+  "entries": [
+    {
+      "source_rel_path": ".gix/bundles.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/bundles.lua",
+      "action": "moved",
+      "sha256": "c2a1389fe373c48b316ce8cafe104928acfceb4d672c9ba2b55ef7db6945bcc8",
+      "size": 372,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    },
+    {
+      "source_rel_path": ".gix/init.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/init.lua",
+      "action": "moved",
+      "sha256": "17954cb7b213fc937c05644582e423e64bcc06fcc45eff3c523a20a4f38a7757",
+      "size": 608,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    },
+    {
+      "source_rel_path": ".gix/mcps.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/mcps.lua",
+      "action": "moved",
+      "sha256": "2d33d6e591c3059b894f3f7acb82a5157d387ef73eb063506a0b8c4e1f742deb",
+      "size": 387,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    },
+    {
+      "source_rel_path": ".gix/plans.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/plans.lua",
+      "action": "moved",
+      "sha256": "799fcf8560c0280c7250da6c12974e33658fb647eb383ab034c3a5f4e3db66cc",
+      "size": 261,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    },
+    {
+      "source_rel_path": ".gix/skills.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/skills.lua",
+      "action": "moved",
+      "sha256": "ecfb0ae4c8fe1e7731e22ced64177e29e5e41fab5f01581aa535a52b916705e9",
+      "size": 436,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    },
+    {
+      "source_rel_path": ".gix/traits.lua",
+      "archived_rel_path": "archive/gix-deprecated/20261229-154522/.gix/traits.lua",
+      "action": "moved",
+      "sha256": "986b6e34577e32d2988ea990de02e4635477d3926ddff925564630553f52deac",
+      "size": 516,
+      "reason": "legacy Lua configuration superseded by .gix/config.json"
+    }
+  ]
+}

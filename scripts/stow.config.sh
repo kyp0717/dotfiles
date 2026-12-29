@@ -2,7 +2,7 @@
 # stow.config.sh — deploy and verify GNU Stow symlink packages.
 #
 # Actively stowed packages:
-#   - Standard:    nushell, nvim, starship, wezterm, pi
+#   - Standard:    nushell, nvim, starship, pi
 #   - No-folding:  gemini, tern (keeps runtime state out of the repo)
 #
 # Intentionally excluded:
@@ -20,7 +20,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(dirname "$HERE")"
 REPO_REAL="$(readlink -f "$REPO")"
 
-STANDARD_PKGS=(nushell nvim starship wezterm pi)
+STANDARD_PKGS=(nushell nvim starship pi)
 NOFOLD_PKGS=(gemini tern)
 
 CHECK_ONLY=0

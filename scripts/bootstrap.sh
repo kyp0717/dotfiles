@@ -28,7 +28,6 @@ STEPS=(
   nerdfonts.install.sh
   neovim.install.sh
   starship.install.sh
-  wezterm.install.sh
   gcloud.install.sh
   gcloud.config.sh
   dsh.config.sh

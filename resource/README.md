@@ -18,7 +18,7 @@ managed with GNU Stow. Agent-facing instructions live in `../AGENTS.md`.
 | `../scripts/` | Install/setup scripts (`bootstrap.sh` composes them) |
 | `../pi/` | pi stow package: `pi/.pi/` → `~/.pi` (providers, agent extensions). `stow pi` from the repo root. Skills are managed per project by Gix. No secrets |
 | `../gemini/` | Antigravity CLI (`agy`) stow package: `gemini/.gemini/antigravity-cli/` → `~/.gemini/antigravity-cli/` (`settings.json`, `statusline.sh`). Deploy with `stow --no-folding gemini` so `~/.gemini` runtime state never folds into the repo. No secrets |
-| `../nushell/`, `../nvim/`, `../shell/`, `../starship/`, `../wezterm/` | Per-tool stow packages |
+| `../nushell/`, `../nvim/`, `../shell/`, `../starship/`, `../tern/` | Per-tool stow packages (`tern` uses `--no-folding`) |
 | `../gcloud/` | Google Cloud CLI portable properties (`properties.conf`, applied by `scripts/gcloud.config.sh`, not stowed) and per-machine auth docs. Packages live in `scripts/gcloud.requirements.txt` |
 | `../ibkr-tws/` | TWS vmoptions override |
 
@@ -31,7 +31,8 @@ cd ~/dotfiles
 ./scripts/bootstrap.sh          # or run scripts individually
 
 # Deploy tool configs
-stow -d ~/dotfiles pi nushell shell starship wezterm
+stow -d ~/dotfiles pi nushell shell starship
+stow -d ~/dotfiles --no-folding gemini tern
 stow -d ~/dotfiles nvim         # vanilla kickstart.nvim (git submodule)
 ```
 
