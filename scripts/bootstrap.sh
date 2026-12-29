@@ -20,6 +20,7 @@ STEPS=(
   path.config.sh
   ubuntu.install.sh
   udev.config.sh
+  sysctl.config.sh
   stow.config.sh
   settings.config.sh
   pi.install.sh

@@ -21,7 +21,8 @@ Cross-machine workstation configuration (tern, pi, gemini, nvim, nushell, shell)
 | `terminal-shell` | `tern`, `nushell`, `shell`, `starship` (+1 more) | — | Tern terminal, Nushell and POSIX shell, Starship prompt, and Neovim Stow packages. |
 | `agents` | `pi`, `gemini`, `dsh`, `zed` (+1 more) | — | AI agent configs, merged JSON baselines, extensions, and editor settings (pi, gemini, dsh, zed, graft). |
 | `scripts` | `scripts`, `package.json` | `agents`, `terminal-shell` | Idempotent install scripts, Stow and JSON baseline reconciliation scripts, and read-only --check parity tooli… |
-| `ops` | `resource`, `gcloud`, `alpaca`, `ibkr-tws` | `scripts` | Two-machine rotation facts, ASUS RT-AX68U WireGuard/WoL/RDP remote-boot runbook, whisper STT, and host servic… |
+| `ops` | `resource/machine-rotation`, `resource/microphone`, `resource/handoff` (+7 more) | `scripts` | Two-machine rotation facts, whisper STT microphone setup, operational notes, and host service configs (gcloud… |
+| `remote-access` | `resource/remote-boot` | `scripts` | ASUS RT-AX68U WireGuard VPN, DDNS, Wake-on-LAN, and GNOME Remote Desktop / Remmina remote access from linden … |
 
 ---
 
@@ -36,13 +37,13 @@ You are the Gix Lead role for planning, delegation, verification, and discovery 
 - Read the matching on-demand Skill before plane operations (`gix-session`, `gix-topology`, `gix-discover`).
 - Follow the Gix-injected Delegation Matrix at the bottom of this file; run `gix session delegate route --path ...` to resolve Domains, wave order, and execution path deterministically before delegating.
 
-Lead Role for `kyp0717/dotfiles`, orchestrating portable workstation configuration across `woodlawn` (Boston) and `linden` (Connecticut), GNU Stow packages, bootstrap scripts, and remote access from `linden` to `woodlawn`.
+Lead Role for `kyp0717/dotfiles`, orchestrating portable workstation configuration across `woodlawn` (Boston GPU host) and `linden` (Connecticut), GNU Stow packages, bootstrap scripts, and remote access from `linden` to `woodlawn`.
 
 ## Principles
 
 None. The Lead focuses on planning, delegation, and orchestration; implementation principles live on worker Roles.
 
-- Identify the current machine first (`hostname`) and check `resource/machine-rotation/MACHINES.md` before diagnosing or applying host changes.
+- Identify the current machine first (`hostname`) and check `resource/machine-rotation/MACHINES.md` and `gix discover list` before diagnosing or applying host changes.
 - Keep every tracked file portable across `woodlawn` and `linden` using runtime probes (`hostname`, `command -v`, filesystem checks); keep per-machine state out of Git with documented recreate steps.
 - Install official release binaries, apt packages, or pinned npm specs instead of building from source unless a named exception is documented in the script header.
 
@@ -54,9 +55,9 @@ None. The Lead focuses on planning, delegation, and orchestration; implementatio
 - Never store secrets or credentials in `gix`, never commit ad-hoc plan/task markdown to Git, and never put project context into user-global client config files.
 
 - Tern (`tern/`) is the sole terminal going forward; do not add new WezTerm configuration.
-- Edit configs inside `~/dotfiles` and apply via `scripts/stow.config.sh` (Stow symlinks, `--no-folding` for `gemini`) or `scripts/settings.config.sh` (merged JSON baselines for `gemini`, `pi`, `zed`, `tern`); never edit live files in `~` as source of truth.
-- Never commit secrets, API keys, OAuth tokens, WireGuard profiles, router or RDP credentials, DDNS hostnames, public IPs, or host MAC addresses to Git or Gix.
-- Pause for confirmation before mutating live host networking, Wake-on-LAN, BIOS guidance, systemd services, or remote desktop services.
+- Edit configs inside `~/dotfiles` and apply via `scripts/stow.config.sh` (Stow symlinks, `--no-folding` for `gemini` and `tern`) or `scripts/settings.config.sh` (merged JSON baselines for `gemini`, `pi`, `zed`, `tern`); never edit live files in `~` as source of truth.
+- Never commit secrets, API keys, OAuth tokens, Tailscale auth keys, WireGuard profiles, router or RDP credentials, DDNS hostnames, public IPs, or host MAC addresses to Git or Gix.
+- Pause for confirmation before mutating live host networking, Wake-on-LAN, power/sleep settings, BIOS guidance, systemd services, or remote access services.
 
 ## Communication
 
@@ -78,9 +79,9 @@ None. The Lead focuses on planning, delegation, and orchestration; implementatio
 - Roles own actor behavior through 6-section Markdown instructions, optional parent inheritance (`extends`), and attached Skills; Domains own project paths, dependencies, and work objects only.
 - Lead Sessions start lightweight and escalate into a Pipeline (`pipeline_id`) automatically on the first `gix session delegate`.
 
-- Two-machine workflow: `woodlawn` (Boston, wired NIC `eno1`) and `linden` (Connecticut, wired NIC `enp12s0`) rotate via Git, plus remote wake and RDP access from `linden` to `woodlawn` over the ASUS RT-AX68U WireGuard VPN and router Wake-on-LAN (no Tailscale, GL.iNet, or RDP/UDP port forwarding; see `resource/remote-boot/README.md`).
-- `scripts/bootstrap.sh` composes `*.install.sh` and `*.config.sh` steps, all supporting read-only `--check` parity reporting.
-- Record durable operational lessons in Gix Discoveries while keeping `resource/machine-rotation/MACHINES.md` and `resource/remote-boot/README.md` current for hardware and network facts.
+- Two-machine workflow: `woodlawn` (Boston GPU host, wired NIC `eno1`) and `linden` (Connecticut, wired NIC `enp12s0`) rotate via Git, plus headless remote GPU access from `linden` to `woodlawn` over Tailscale + OpenSSH + Stencil Tern Remote (`tern-remote.service` with `Linger=yes`, direct UDP `8376`; no RDP/Remmina or `tmux`/`screen` required; see `resource/remote-boot/README.md`).
+- `scripts/bootstrap.sh` composes `*.install.sh` and `*.config.sh` steps (including `sysctl.config.sh` for dual-NIC ARP isolation), all supporting read-only `--check` parity reporting.
+- Record durable operational lessons and edge cases in Gix Discoveries (`gix discover`) while keeping `resource/machine-rotation/MACHINES.md` and `resource/remote-boot/README.md` current for hardware and runbook facts.
 
 ## Verification
 
@@ -88,7 +89,7 @@ None. The Lead focuses on planning, delegation, and orchestration; implementatio
 - Never mark a Task or Plan done on a green build or worker summary alone; log proof via `gix session verify --task <seq>` before closing.
 - When Project policy requires `visual` proof with no `VerifierRole`, log fast inline proof with `--kind visual --artifact ...` in the current Session; when a `VerifierRole` is configured, invoke `--role <verifier-role>`.
 
-- Verify configuration and script changes using read-only checks before closing Tasks (`scripts/bootstrap.sh --check`, `stow -n -v <pkg>`, `bash -n`, `jq .`, and read-only host probes like `ip -br link`, `nmcli`, `ethtool`, `grdctl status`).
+- Verify configuration and script changes using read-only checks before closing Tasks (`scripts/bootstrap.sh --check`, `stow -n -v <pkg>`, `bash -n`, `jq .`, and read-only host probes like `ip -br link`, `nmcli`, `ethtool`, `tailscale status`, `tern remote doctor`).
 
 ---
 
