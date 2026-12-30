@@ -5,8 +5,15 @@ input=$(cat)
 dir=$(printf '%s' "$input" | jq -r '.workspace.project_dir // .cwd // ""')
 project=${dir:+$(basename -- "$dir")}
 branch=""
+dirty_count=""
 if [ -n "$dir" ] && [ -d "$dir" ]; then
   branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
+  if [ -n "$branch" ]; then
+    n=$(git -C "$dir" status --porcelain --untracked-files=normal 2>/dev/null | wc -l | tr -d '[:space:]')
+    if [ -n "$n" ] && [ "$n" -gt 0 ] 2>/dev/null; then
+      dirty_count=$n
+    fi
+  fi
 fi
 model=$(printf '%s' "$input" | jq -r '.model.display_name // ""')
 
@@ -69,6 +76,7 @@ fi
 
 printf '\033[1;36m   %s\033[0m' "$project"
 [ -n "$branch" ] && printf ' \033[33m( %s)\033[0m' "$branch"
+[ -n "$dirty_count" ] && printf ' \033[31m● %s uncommitted\033[0m' "$dirty_count"
 printf '\n'
 if [ -n "$gix_session" ]; then
   gix_color='\033[35m'
