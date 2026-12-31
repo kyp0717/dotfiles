@@ -9,7 +9,7 @@ both (enforced by the repo, see `README.md` in this folder).
 | Status | current daily driver | active since 2026-09-07; mic is a Blue Yeti (see ls-trader resource doc for its suspend/resume failure modes) |
 | CPU | Threadripper, 16 threads used for whisper | Ryzen, 24 threads; `WHISPER_THREADS` not tuned yet (whisper now runs on CPU since the GPU swap) |
 | GPU | none (no NVIDIA card, no `nvidia-smi`) | RX 6700 XT, 12 GB, Navi 22 (RDNA 2), amdgpu; GTX 1070 removed 2026-10 |
-| PSU | unknown | Corsair AX1200i, 1200 W, fully modular (6 PCIe 6+2 leads); unit dates to ~2010, watch for capacitor age; spare modular cables not available, see `GPU-CABLE-TEST.md` before buying generics |
+| PSU | Antec High Current Gamer HCG-750M, 750 W, 80 PLUS Bronze, semi-modular (dual 40 A +12V rails, 744 W combined; 2 modular PCIe 6+2 leads on +12V1); dates to ~2015 (date code 1538), watch for capacitor age and lacks ATX 3.1 or native 16-pin; proprietary Seasonic-OEM pinout, never mix PSU modular cables (use universal 2x 8-pin female to 16-pin male 16AWG adapter such as `030-1633-000` for 12V-2x6 GPUs) | Corsair AX1200i, 1200 W, fully modular (6 PCIe 6+2 leads); unit dates to ~2010, watch for capacitor age; spare modular cables not available, see `GPU-CABLE-TEST.md` before buying generics |
 | Case | unknown | Thermaltake (model not recorded yet) |
 | Whisper backend (`run.sh` picks by hostname) | `cpu` | `cpu` — no NVIDIA card now (AMD 6700 XT); CUDA toolkit removed; ROCm/Vulkan not wired into whisper-rs |
 | OS | Linux (systemd) | Ubuntu 26.04 (systemd), PipeWire + WirePlumber |
